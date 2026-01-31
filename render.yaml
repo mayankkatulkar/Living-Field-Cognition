@@ -1,0 +1,25 @@
+# Render.yaml - Blueprint for Render deployment
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: living-field-cognition
+    runtime: python
+    plan: free
+    buildCommand: pip install -e .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    preDeployCommand: alembic upgrade head
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false  # Set manually from Neon
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_MASTER_KEY_BASE64
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: PYTHON_VERSION
+        value: "3.11.0"
